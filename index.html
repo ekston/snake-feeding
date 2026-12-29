@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Snake feeding</title>
+<meta name="description" content="A feeding tracker for a group of ball pythons. Each snake has a large photo card with its portion size, last feeding and next due date; tick a checkbox when it has eaten or mark it as refused. Cards group by portion or by look, with colour bands per portion size. Also: snake feeding log, reptile care checklist, feeding schedule.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#191310);--ink:light-dark(#231812,#f6ece2);--soft:light-dark(#6a5a4f,#bcaa9b);--line:light-dark(#d9cec4,#4a3b31);--card:light-dark(#fff,#261d18);--head:#3a2418;--ok:light-dark(#16703c,#6fd798);--no:light-dark(#b3261e,#ff9d92)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Rubik,system-ui,sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit;min-height:44px}
+button{cursor:pointer}
+:focus-visible{outline:3px solid #2f7fd6;outline-offset:2px}
+header,main,.band{padding-inline:max(16px,calc((100vw - 1240px)/2))}
+header{background:var(--head);color:#fff;padding-block:24px 20px}
+h1{font-size:clamp(32px,5vw,44px);line-height:1.05;margin:0}
+.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between}
+.top label{font-size:15px}
+input,select{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:0 10px;font-size:16px}
+header input{display:block;margin-top:4px;background:#fff;color:#231812;color-scheme:light}
+#sum{margin:14px 0 0;font-size:18px}
+#thaw{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+#thaw span{border-radius:8px;padding:6px 12px;color:#231812;font-weight:500}
+.tools{display:flex;flex-wrap:wrap;gap:10px 20px;padding-block:16px}
+.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{border:0;background:none;padding:0 14px}
+.seg button:focus-visible{outline-offset:-3px}
+.seg [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#q{flex:1 1 180px}
+.band{padding-block:10px;color:#231812;display:flex;gap:12px;align-items:baseline;justify-content:space-between}
+.band h2{margin:0;font-size:24px}
+.p80{background:#ffd92e}.p100{background:#c9a0ea}.p120{background:#a9cdf2}.p150{background:#f9b98c}.p200{background:#e2d5c8}.look{background:#e2d5c8}
+.grid{padding-inline:max(16px,calc((100vw - 1240px)/2));display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:20px;padding-block:18px 32px}
+article{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
+.pic{border:0;padding:0;background:#cbb7a4;display:block;width:100%;aspect-ratio:1;position:relative}
+.pic img{width:100%;height:100%;object-fit:cover;display:block}
+.pic:focus-visible{outline-offset:-4px}
+.pic b{position:absolute;right:10px;bottom:10px;border-radius:8px;padding:4px 10px;color:#231812;font-size:18px}
+.none{display:grid;place-items:center;height:100%;color:#3a2418}
+.in{padding:12px 14px 14px;display:flex;flex-direction:column;gap:8px;flex:1}
+h3{margin:0;font-size:22px;line-height:1.15}
+.in p{margin:0;font-size:15px;color:var(--soft)}
+.in .due{color:var(--ink);font-weight:500}
+.act{margin-top:auto;display:grid;grid-template-columns:1fr auto;gap:8px}
+.fed{display:flex;align-items:center;gap:10px;border:2px solid var(--ink);border-radius:8px;padding:0 12px;min-height:52px;font-weight:700;font-size:18px;cursor:pointer}
+.fed input{width:26px;height:26px;min-height:0;margin:0;accent-color:#16703c}
+.fed:has(:checked){background:#16703c;border-color:#16703c;color:#fff}
+.fed:has(:focus-visible){outline:3px solid #2f7fd6;outline-offset:2px}
+.ref{background:none;border:1px solid var(--line);border-radius:8px;padding:0 12px}
+.ref[aria-pressed=true]{background:#b3261e;border-color:#b3261e;color:#fff}
+.amt{display:flex;align-items:center;gap:8px;font-size:15px}.amt select{flex:1}
+.msg{padding-block:32px;font-size:18px}
+#toast{position:fixed;inset-inline:16px;bottom:16px;margin:auto;max-width:480px;background:#b3261e;color:#fff;padding:14px 16px;border-radius:8px}
+#stale{position:sticky;bottom:0;margin:0;padding:12px 16px;background:#ffd92e;color:#231812;font-weight:500}
+[hidden]{display:none!important}
+dialog{border:0;border-radius:12px;padding:0;width:min(940px,calc(100vw - 24px));max-height:calc(100dvh - 24px);background:var(--card);color:var(--ink);overflow:auto}
+dialog::backdrop{background:#150d08cc}
+.dlg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.dlg>img{width:100%;height:100%;max-height:80vh;object-fit:contain;background:#cbb7a4}
+.info{padding:20px;display:grid;gap:14px;align-content:start}
+.info h2{margin:0;font-size:32px;line-height:1.05}.info p{margin:0}.info label{display:grid;gap:4px;font-size:15px}
+.info h3{font-size:18px}
+.log{list-style:none;margin:0;padding:0}.log li{display:flex;justify-content:space-between;align-items:center;gap:8px;border-top:1px solid var(--line);padding:4px 0}
+.log button,.plain{background:none;border:1px solid var(--line);border-radius:8px;padding:0 12px}
+.log .no{color:var(--no)}.log .ok{color:var(--ok)}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1 1 120px}
+</style></head><body>
+<header>
+ <div class="top"><h1>Snake feeding</h1><label for="day">Feeding day<input type="date" id="day"></label></div>
+ <p id="sum" aria-live="polite">Loading the feeding log…</p>
+ <div id="thaw"></div>
+</header>
+<main class="tools">
+ <div class="seg" id="view" role="group" aria-label="Which snakes"><button data-v="due">Due</button><button data-v="all">All</button><button data-v="off">Off the list</button></div>
+ <div class="seg" id="by" role="group" aria-label="Group by"><button data-v="size">By portion</button><button data-v="look">By look</button></div>
+ <input id="q" type="search" placeholder="Find a snake" aria-label="Find a snake">
+</main>
+<div id="list"></div>
+<p id="stale" hidden>No connection to the feeding log. What you see may be out of date.</p>
+<div id="toast" role="alert" hidden></div>
+<dialog id="dlg" aria-label="Snake details"></dialog>
+<script src="store.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const SIZES=[80,100,120,150,200],LOOKS=[['white','White or cream'],['gold','Golden or light brown'],['dark','Dark brown and black'],['none','No photo yet']];
+const iso=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
+const today=()=>iso(new Date()),parse=s=>new Date(s+'T12:00:00');
+const add=(s,n)=>{const d=parse(s);d.setDate(d.getDate()+n);return iso(d)};
+const show=s=>parse(s).toLocaleDateString('en-GB',{day:'numeric',month:'short',...(s.slice(0,4)!==today().slice(0,4)?{year:'numeric'}:{})});
+const ST={view:'due',by:'size'};try{Object.assign(ST,JSON.parse(localStorage.snakeView||'{}'))}catch{}
+let db=null,snakes=null,feeds=null,picked=null,q='',open=null,dead='',busy=new Set,timer;
+const day=()=>picked||today();
+const pcls=n=>'p'+(SIZES.includes(+n)?+n:200);
+const amount=f=>f.count>1?`${f.count} × ${f.grams} g`:`${f.grams} g`;
+
+function status(s,d){
+  const mine=feeds.filter(f=>f.snake===s.id),now=mine.find(f=>f.date===d);
+  const past=mine.filter(f=>f.date<d).sort((a,b)=>a.date<b.date?1:-1);
+  const fed=past.find(f=>f.result==='fed'),last=past[0];
+  const due=fed?add(fed.date,s.every):null;
+  const refused=last?.result==='refused';
+  return{now,fed,last,due,refused,isDue:!due||due<=d||refused};
+}
+function dueText(s,t,d){
+  if(t.refused)return `Refused on ${show(t.last.date)}, offer again`;
+  if(!t.due)return 'Due: no feeding on record';
+  if(t.due===d)return 'Due on this day';
+  return t.due<d?`Due since ${show(t.due)}`:`Next due ${show(t.due)}`;
+}
+function options(s,f){
+  const i=SIZES.indexOf(s.size),opts=[[s.size,1,`${s.size} g (usual)`]];
+  if(SIZES[i+1])opts.push([SIZES[i+1],1,`${SIZES[i+1]} g (1 size up)`]);
+  if(i>0)opts.push([SIZES[i-1],1,`${SIZES[i-1]} g (1 size down)`]);
+  opts.push([s.size,2,`2 × ${s.size} g (double)`]);
+  if(f&&!opts.some(o=>o[0]===f.grams&&o[1]===f.count))opts.push([f.grams,f.count,amount(f)]);
+  return opts.map(o=>`<option value="${esc(o[0]+'x'+o[1])}"${f&&f.grams===o[0]&&f.count===o[1]?' selected':''}>${esc(o[2])}</option>`).join('');
+}
+const pic=s=>s.photo?`<img src="photos/${esc(s.photo)}" alt="Photo of ${esc(s.name)}" loading="lazy">`:'<span class="none">No photo yet</span>';
+function card(s,d){
+  const t=status(s,d),id=esc(s.id),f=t.now,dis=busy.has(s.id)||dead?' disabled':'';
+  return `<article data-id="${id}"><button class="pic" id="p-${id}" data-act="open" aria-label="Details for ${esc(s.name)}">${pic(s)}<b class="${pcls(s.size)}">${esc(s.size)} g</b></button>
+  <div class="in"><h3>${esc(s.name)}</h3>${s.marks?`<p>${esc(s.marks)}</p>`:''}
+  <p class="due">${esc(dueText(s,t,d))}</p><p>${t.fed?`Last fed ${esc(show(t.fed.date))}, ${esc(amount(t.fed))}`:'Last fed: not recorded'}</p>
+  <div class="act"><label class="fed"><input type="checkbox" id="f-${id}" data-act="fed"${f?.result==='fed'?' checked':''}${dis}>Fed</label>
+  <button class="ref" id="r-${id}" data-act="refused" aria-pressed="${f?.result==='refused'}"${dis}>Refused</button></div>
+  ${f?.result==='fed'?`<label class="amt">Given <select id="a-${id}" data-act="amt"${dis}>${options(s,f)}</select></label>`:''}</div></article>`;
+}
+function render(){
+  $('day').value=day();
+  for(const k of['view','by'])for(const b of $(k).children)b.setAttribute('aria-pressed',b.dataset.v===ST[k]);
+  if(!snakes||!feeds){if(dead){$('sum').textContent=dead}return}
+  const d=day(),on=snakes.filter(s=>s.active),due=on.filter(s=>status(s,d).isDue);
+  const did=on.map(s=>status(s,d).now).filter(Boolean),nf=did.filter(f=>f.result==='fed').length,nr=did.length-nf;
+  const left=due.filter(s=>!status(s,d).now);
+  $('sum').textContent=dead||(!snakes.length?'No snakes saved yet.':`${d===today()?'Today':show(d)}: ${left.length} still to feed, ${nf} fed${nr?`, ${nr} refused`:''}`);
+  $('thaw').innerHTML=SIZES.map(z=>[z,left.filter(s=>s.size===z).length]).filter(x=>x[1]).map(([z,n])=>`<span class="${pcls(z)}">${n} × ${z} g</span>`).join('');
+  let set=ST.view==='off'?snakes.filter(s=>!s.active):q?on:ST.view==='due'?due.concat(on.filter(s=>!due.includes(s)&&status(s,d).now)):on;
+  if(q)set=set.filter(s=>[s.name,s.alias].join(' ').toLowerCase().includes(q));
+  set.sort((a,b)=>a.name.localeCompare(b.name));
+  const groups=ST.by==='size'||ST.view==='off'?SIZES.map(z=>[pcls(z),z+' g',set.filter(s=>s.size===z)]):LOOKS.map(([k,n])=>['look',n,set.filter(s=>(s.look||'none')===k)]);
+  const html=groups.filter(g=>g[2].length).map(([c,n,l])=>`<section><div class="band ${c}"><h2>${n}</h2><span>${l.length} ${l.length===1?'snake':'snakes'}</span></div><div class="grid">${l.map(s=>card(s,d)).join('')}</div></section>`).join('');
+  paint(html||`<p class="msg">${q?'No snake by that name here.':ST.view==='due'?'Nobody is due on this day. Choose All to log a feeding anyway.':'Nothing here.'}</p>`);
+}
+let last='';
+function paint(html){
+  if(html===last)return;last=html;
+  const t=document.createElement('template');t.innerHTML=html;
+  const key=r=>[...r.querySelectorAll('article,h2')].map(e=>e.dataset.id||e.textContent).join('|');
+  const had=document.activeElement?.id,L=$('list');
+  if(L.querySelector('article')&&key(L)===key(t.content)){
+    const neu=[...t.content.querySelectorAll('.in')];
+    L.querySelectorAll('.in').forEach((e,i)=>{if(e.outerHTML!==neu[i].outerHTML||[...e.querySelectorAll('input')].some((c,j)=>c.checked!==neu[i].querySelectorAll('input')[j].checked))e.replaceWith(neu[i])});
+    const nb=[...t.content.querySelectorAll('.pic b')];L.querySelectorAll('.pic b').forEach((e,i)=>e.replaceWith(nb[i]));
+  }else L.replaceChildren(t.content);
+  if(had&&document.activeElement?.id!==had)$(had)?.focus({preventScroll:true});
+}
+function toast(m){$('toast').textContent=m;$('toast').hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>$('toast').hidden=true,7000)}
+async function save(id,fn){
+  if(!db||busy.has(id))return;busy.add(id);render();
+  try{await fn()}catch(e){if(e?.code!=='cancelled')toast(e?.say||'Not saved. Check the connection and try again.')}
+  busy.delete(id);last='';render();if(open===id)details();
+}
+const ref=(id,d)=>db.doc(`feedings/${d}_${id}`);
+function log(s,result,grams=s.size,count=1){
+  const d=day(),old=status(s,d).now;
+  if(old&&old.result===result&&old.grams===grams&&old.count===count)return save(s.id,()=>ref(s.id,d).delete());
+  return save(s.id,()=>ref(s.id,d).set({snake:s.id,date:d,result,grams,count,at:new Date().toISOString()}));
+}
+$('list').addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]');if(!b)return;const s=snakes.find(x=>x.id===b.closest('article').dataset.id);
+  if(b.dataset.act==='open'){open=s.id;details();$('dlg').showModal()}
+  if(b.dataset.act==='refused')log(s,'refused');
+});
+$('list').addEventListener('change',e=>{
+  const b=e.target,s=snakes.find(x=>x.id===b.closest('article').dataset.id),d=day();
+  if(b.dataset.act==='fed'){if(b.checked)log(s,'fed');else save(s.id,()=>ref(s.id,d).delete())}
+  if(b.dataset.act==='amt'){const[g,c]=b.value.split('x').map(Number);log(s,'fed',g,c)}
+});
+function details(){
+  const s=snakes.find(x=>x.id===open);if(!s)return;
+  const h=feeds.filter(f=>f.snake===s.id).sort((a,b)=>a.date<b.date?1:-1),had=document.activeElement?.id;
+  $('dlg').innerHTML=`<div class="dlg">${s.photo?`<img src="photos/${esc(s.photo)}" alt="Photo of ${esc(s.name)}">`:''}<div class="info">
+  <h2>${esc(s.name)}</h2>${s.alias?`<p>Also written ${esc(s.alias)}</p>`:''}${s.marks?`<p>${esc(s.marks)}</p>`:''}
+  ${s.weight?`<p>Weight in the spreadsheet: ${esc(s.weight)} g (no date given)</p>`:''}${s.morph?`<p>Morph: ${esc(s.morph)}</p>`:''}${s.note?`<p>${esc(s.note)}</p>`:''}
+  <div class="row"><label for="d-size">Usual portion<select id="d-size">${SIZES.map(z=>`<option value="${z}"${z===s.size?' selected':''}>${z} g</option>`).join('')}</select></label>
+  <label for="d-every">Feed every<select id="d-every">${[...new Set([7,14,21,30,s.every])].sort((a,b)=>a-b).map(n=>`<option value="${esc(n)}"${n===s.every?' selected':''}>${esc(n)} days</option>`).join('')}</select></label></div>
+  <h3>Feeding history</h3><ul class="log">${h.map(f=>`<li><span>${esc(show(f.date))}: <span class="${f.result==='fed'?'ok':'no'}">${f.result==='fed'?'fed '+esc(amount(f)):'refused'}</span>${f.note?`<br><small>${esc(f.note)}</small>`:''}</span><button data-del="${esc(f.id)}" aria-label="Remove entry of ${esc(show(f.date))}">Remove</button></li>`).join('')||'<li>Nothing recorded yet</li>'}</ul>
+  <div class="row"><button class="plain" id="d-act">${s.active?'Take off the feeding list':'Add to the feeding list'}</button><button class="plain" id="d-close">Close</button></div></div></div>`;
+  if(had)$(had)?.focus({preventScroll:true});
+}
+$('dlg').addEventListener('change',e=>{const id=open,k={'d-size':'size','d-every':'every'}[e.target.id],v=+e.target.value;if(k)save(id,()=>db.doc('snakes/'+id).update({[k]:v}))});
+$('dlg').addEventListener('click',e=>{
+  if(e.target===$('dlg')||e.target.id==='d-close')return $('dlg').close();
+  const id=open;
+  if(e.target.id==='d-act'){const a=!snakes.find(s=>s.id===id).active;save(id,()=>db.doc('snakes/'+id).update({active:a}))}
+  if(e.target.dataset.del){const k=e.target.dataset.del;save(id,()=>db.doc('feedings/'+k).delete())}
+});
+$('dlg').addEventListener('close',()=>{const id=open;open=null;$('p-'+id)?.focus({preventScroll:true})});
+for(const k of['view','by'])$(k).addEventListener('click',e=>{const v=e.target.dataset.v;if(!v)return;ST[k]=v;try{localStorage.snakeView=JSON.stringify(ST)}catch{}render()});
+$('q').addEventListener('input',e=>{q=e.target.value.trim().toLowerCase();render()});
+$('day').addEventListener('change',e=>{picked=e.target.value&&e.target.value!==today()?e.target.value:null;render()});
+let seen=today();setInterval(()=>{if(today()!==seen){seen=today();render()}},30000);
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({picked,q}));
+function restore(d){if(d?.picked)picked=d.picked;if(d?.q){q=d.q;$('q').value=q}render()}
+hot?.ready?hot.ready(restore):restore(hot?.data);
+render();
+async function start(){
+  timer=setTimeout(()=>{if(!snakes||!feeds)$('sum').textContent='The feeding log can\'t be reached yet. Still trying.'},10000);
+  db=window.snakeStore??null;
+  if(!db){dead='The feeding log could not be loaded. Reload the page.';clearTimeout(timer);return render()}
+  const fail=()=>{dead='Connection to the feeding log was lost. Reload the page to keep logging.';clearTimeout(timer);last='';render()};
+  const rows=n=>n.docs.map(x=>({...x.data(),id:x.id}));
+  const got=()=>{if(snakes&&feeds)clearTimeout(timer);render();if(open&&!busy.has(open))details()};
+  db.collection('snakes').onSnapshot(n=>{snakes=rows(n);got()},fail);
+  db.collection('feedings').orderBy('date','desc').limit(1000).onSnapshot(n=>{feeds=rows(n);got()},fail);
+}
+addEventListener('store-stale',e=>$('stale').hidden=!e.detail);
+start();
+}
+</script></body></html>
