@@ -53,6 +53,7 @@ h3{margin:0;font-size:22px;line-height:1.15}
 .msg{padding-block:32px;font-size:18px}
 #toast{position:fixed;inset-inline:16px;bottom:16px;margin:auto;max-width:480px;background:#b3261e;color:#fff;padding:14px 16px;border-radius:8px}
 #stale{position:sticky;bottom:0;margin:0;padding:12px 16px;background:#ffd92e;color:#231812;font-weight:500}
+button:disabled{opacity:.5;cursor:default}
 [hidden]{display:none!important}
 dialog{border:0;border-radius:12px;padding:0;width:min(940px,calc(100vw - 24px));max-height:calc(100dvh - 24px);background:var(--card);color:var(--ink);overflow:auto}
 dialog::backdrop{background:#150d08cc}
@@ -75,11 +76,16 @@ dialog::backdrop{background:#150d08cc}
  <div class="seg" id="view" role="group" aria-label="Which snakes"><button data-v="due">Due</button><button data-v="all">All</button><button data-v="off">Off the list</button></div>
  <div class="seg" id="by" role="group" aria-label="Group by"><button data-v="size">By portion</button><button data-v="look">By look</button></div>
  <input id="q" type="search" placeholder="Find a snake" aria-label="Find a snake">
+ <button class="plain" id="export">Export to Excel</button>
 </main>
 <div id="list"></div>
 <p id="stale" hidden>No connection to the feeding log. What you see may be out of date.</p>
 <div id="toast" role="alert" hidden></div>
 <dialog id="dlg" aria-label="Snake details"></dialog>
+<dialog id="x-dlg" aria-labelledby="x-h" style="width:min(460px,calc(100vw - 24px))"><form class="info"><h2 id="x-h">Export to Excel</h2>
+<p>Makes one sheet per feeding day, in the layout and colours of the owner's workbook.</p>
+<div class="row"><label for="x-from">From<input type="date" id="x-from" required></label><label for="x-to">To<input type="date" id="x-to" required></label></div>
+<p id="x-note" aria-live="polite"></p><div class="row"><button class="plain" id="x-go">Download file</button><button class="plain" type="button" id="x-no">Cancel</button></div></form></dialog>
 <script src="store.js"></script>
 <script>
 {
@@ -216,7 +222,9 @@ async function start(){
   db.collection('snakes').onSnapshot(n=>{snakes=rows(n);got()},fail);
   db.collection('feedings').orderBy('date','desc').limit(1000).onSnapshot(n=>{feeds=rows(n);got()},fail);
 }
+window.feedingData=()=>({snakes,feeds,today:today()});
 addEventListener('store-stale',e=>$('stale').hidden=!e.detail);
 start();
 }
-</script></body></html>
+</script>
+<script src="export.js"></script></body></html>
