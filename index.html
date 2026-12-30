@@ -65,6 +65,11 @@ dialog::backdrop{background:#150d08cc}
 .log{list-style:none;margin:0;padding:0}.log li{display:flex;justify-content:space-between;align-items:center;gap:8px;border-top:1px solid var(--line);padding:4px 0}
 .log button,.plain{background:none;border:1px solid var(--line);border-radius:8px;padding:0 12px}
 .log .no{color:var(--no)}.log .ok{color:var(--ok)}
+.step{display:flex;gap:8px;align-items:end}.step label{flex:1}.step input{width:100%}.step button{width:44px;padding:0;font-size:20px}
+.info .tick{display:flex;align-items:center;gap:10px;min-height:44px}.tick input{width:22px;height:22px;min-height:0;margin:0;flex:none;accent-color:#16703c}
+#t-sum{font-size:20px;font-weight:500}
+.rats{list-style:none;margin:0;padding:0}.rats li{display:grid;grid-template-columns:104px 1fr;gap:12px;align-items:start;border-top:1px solid var(--line);padding:10px 0}
+.rats b{border-radius:8px;padding:6px 0;text-align:center;color:#231812;white-space:nowrap}.rats span{font-size:15px;padding-top:6px;color:var(--soft)}
 .row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1 1 120px}
 </style></head><body>
 <header>
@@ -76,12 +81,18 @@ dialog::backdrop{background:#150d08cc}
  <div class="seg" id="view" role="group" aria-label="Which snakes"><button data-v="due">Due</button><button data-v="all">All</button><button data-v="off">Off the list</button></div>
  <div class="seg" id="by" role="group" aria-label="Group by"><button data-v="size">By portion</button><button data-v="look">By look</button></div>
  <input id="q" type="search" placeholder="Find a snake" aria-label="Find a snake">
+ <button class="plain" id="thaw-open">Rats to thaw</button>
  <button class="plain" id="export">Export to Excel</button>
 </main>
 <div id="list"></div>
 <p id="stale" hidden>No connection to the feeding log. What you see may be out of date.</p>
 <div id="toast" role="alert" hidden></div>
 <dialog id="dlg" aria-label="Snake details"></dialog>
+<dialog id="t-dlg" aria-labelledby="t-h" style="width:min(460px,calc(100vw - 24px))"><div class="info"><h2 id="t-h">Rats to thaw</h2>
+<div class="step"><button class="plain" id="t-prev" aria-label="One day earlier">−</button><label for="t-day">For feeding on<input type="date" id="t-day"></label><button class="plain" id="t-next" aria-label="One day later">+</button></div>
+<label class="tick" id="t-skip-row"><input type="checkbox" id="t-skip">Assume everyone due today is fed today</label>
+<p id="t-sum" aria-live="polite"></p><ul class="rats" id="t-list"></ul><p id="t-note"></p>
+<button class="plain" id="t-close">Close</button></div></dialog>
 <dialog id="x-dlg" aria-labelledby="x-h" style="width:min(460px,calc(100vw - 24px))"><form class="info"><h2 id="x-h">Export to Excel</h2>
 <p>Makes one sheet per feeding day, in the layout and colours of the owner's workbook.</p>
 <div class="row"><label for="x-from">From<input type="date" id="x-from" required></label><label for="x-to">To<input type="date" id="x-to" required></label></div>
@@ -204,6 +215,31 @@ $('dlg').addEventListener('click',e=>{
   if(e.target.dataset.del){const k=e.target.dataset.del;save(id,()=>db.doc('feedings/'+k).delete())}
 });
 $('dlg').addEventListener('close',()=>{const id=open;open=null;$('p-'+id)?.focus({preventScroll:true})});
+// Rats by weight for one date. Up to today and later: who is still to feed by then. Before today: what the log says was offered.
+let thawDay=null;
+function rats(d,skip){
+  const t=today();
+  if(d<t)return feeds.filter(f=>f.date===d).map(f=>({name:snakes.find(s=>s.id===f.snake)?.name||f.snake,size:f.grams,count:f.count||1}));
+  return snakes.filter(s=>s.active).filter(s=>{
+    const st=status(s,d);if(st.now)return false;
+    if(skip&&d>t){const n=status(s,t);if(n.isDue&&!n.now)return add(t,s.every)<=d}
+    return st.isDue;
+  }).map(s=>({name:s.name,size:s.size,count:1}));
+}
+function thaw(){
+  const t=today(),d=thawDay||t,past=d<t,ready=snakes&&feeds;
+  $('t-day').value=d;$('t-skip-row').hidden=d<=t;
+  const l=ready?rats(d,$('t-skip').checked).sort((a,b)=>a.name.localeCompare(b.name)):[],n=l.reduce((a,x)=>a+x.count,0),kg=l.reduce((a,x)=>a+x.count*x.size,0);
+  $('t-sum').textContent=!ready?'Loading the feeding log…':n?`${n} ${n===1?'rat':'rats'} ${past?'offered':'to thaw'}, ${kg.toLocaleString('en-GB')} g in total`:past?'Nothing was logged on this day.':'Nothing to thaw for this day.';
+  $('t-list').innerHTML=[...new Set(l.map(x=>x.size))].sort((a,b)=>a-b).map(z=>{const g=l.filter(x=>x.size===z);
+    return `<li><b class="${pcls(z)}">${g.reduce((a,x)=>a+x.count,0)} × ${esc(z)} g</b><span>${g.map(x=>esc(x.name)+(x.count>1?` (${esc(x.count)})`:'')).join(', ')}</span></li>`}).join('');
+  $('t-note').textContent=!ready||past?'':d===t?'Everyone still to feed today.':'Everyone due by this day, going by the log so far.';
+}
+$('thaw-open').addEventListener('click',()=>{thawDay=day();$('t-skip').checked=false;thaw();$('t-dlg').showModal()});
+$('t-day').addEventListener('change',e=>{thawDay=e.target.value||null;thaw()});
+$('t-skip').addEventListener('change',thaw);
+for(const[k,n]of[['t-prev',-1],['t-next',1]])$(k).addEventListener('click',()=>{thawDay=add(thawDay||today(),n);thaw()});
+$('t-dlg').addEventListener('click',e=>{if(e.target===$('t-dlg')||e.target.id==='t-close')$('t-dlg').close()});
 for(const k of['view','by'])$(k).addEventListener('click',e=>{const v=e.target.dataset.v;if(!v)return;ST[k]=v;try{localStorage.snakeView=JSON.stringify(ST)}catch{}render()});
 $('q').addEventListener('input',e=>{q=e.target.value.trim().toLowerCase();render()});
 $('day').addEventListener('change',e=>{picked=e.target.value&&e.target.value!==today()?e.target.value:null;render()});
@@ -218,7 +254,7 @@ async function start(){
   if(!db){dead='The feeding log could not be loaded. Reload the page.';clearTimeout(timer);return render()}
   const fail=()=>{dead='Connection to the feeding log was lost. Reload the page to keep logging.';clearTimeout(timer);last='';render()};
   const rows=n=>n.docs.map(x=>({...x.data(),id:x.id}));
-  const got=()=>{if(snakes&&feeds)clearTimeout(timer);render();if(open&&!busy.has(open))details()};
+  const got=()=>{if(snakes&&feeds)clearTimeout(timer);render();if($('t-dlg').open)thaw();if(open&&!busy.has(open))details()};
   db.collection('snakes').onSnapshot(n=>{snakes=rows(n);got()},fail);
   db.collection('feedings').orderBy('date','desc').limit(1000).onSnapshot(n=>{feeds=rows(n);got()},fail);
 }
