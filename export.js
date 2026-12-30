@@ -19,6 +19,7 @@ const label = s => SPELLING[s.id] || s.name;
 
 function colour(f, usual) {
   if (f.result === 'refused') return COLOR.refused;
+  if (f.result === 'given') return COLOR.eating;
   if (f.count > 1) return COLOR.double;
   if (f.grams > usual) return COLOR.up;
   if (f.grams < usual) return SWATCH[f.grams] || COLOR.single;

@@ -68,9 +68,12 @@ export default {
         const m = FEED.exec(id); if (!m || !realDay(m[1])) return bad();
         if (op === 'delete') await env.DB.prepare('DELETE FROM docs WHERE path = ?').bind(path).run();
         else if (op === 'set') {
-          if (!data || !['fed', 'refused'].includes(data.result) || !num(data.grams, 1, 1000) || !num(data.count, 1, 5) || !(data.note === undefined || text(data.note, 300))) return bad();
+          if (!data || !['given', 'fed', 'refused'].includes(data.result) || !num(data.grams, 1, 1000) || !num(data.count, 1, 5) || !(data.note === undefined || text(data.note, 300))) return bad();
           if (!await env.DB.prepare('SELECT 1 FROM docs WHERE path = ?').bind('snakes/' + m[2]).first()) return bad();
-          await put({ snake: m[2], date: m[1], result: data.result, grams: data.grams, count: data.count, ...(data.note ? { note: data.note } : {}), at });
+          // `given` is when the rat went in. It stays on the entry when the result changes to fed or refused.
+          const old = await env.DB.prepare('SELECT data FROM docs WHERE path = ?').bind(path).first();
+          const given = (old && JSON.parse(old.data).given) || (data.result === 'given' ? at : null);
+          await put({ snake: m[2], date: m[1], result: data.result, grams: data.grams, count: data.count, ...(data.note ? { note: data.note } : {}), ...(given ? { given } : {}), at });
         } else return bad();
       } else if (c === 'snakes' && ID.test(id)) {
         if (op === 'set' && checkSnake(data, true)) await put(data);

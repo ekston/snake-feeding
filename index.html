@@ -42,16 +42,33 @@ article{background:var(--card);border:1px solid var(--line);border-radius:12px;o
 h3{margin:0;font-size:22px;line-height:1.15}
 .in p{margin:0;font-size:15px;color:var(--soft)}
 .in .due{color:var(--ink);font-weight:500}
-.act{margin-top:auto;display:grid;grid-template-columns:1fr auto;gap:8px}
+.act{margin-top:auto;display:grid;grid-template-columns:1fr 1fr;gap:8px}.act .fed{grid-column:1/-1}
 .fed{display:flex;align-items:center;gap:10px;border:2px solid var(--ink);border-radius:8px;padding:0 12px;min-height:52px;font-weight:700;font-size:18px;cursor:pointer}
 .fed input{width:26px;height:26px;min-height:0;margin:0;accent-color:#16703c}
 .fed:has(:checked){background:#16703c;border-color:#16703c;color:#fff}
 .fed:has(:focus-visible){outline:3px solid #2f7fd6;outline-offset:2px}
 .ref{background:none;border:1px solid var(--line);border-radius:8px;padding:0 12px}
 .ref[aria-pressed=true]{background:#b3261e;border-color:#b3261e;color:#fff}
+.giv[aria-pressed=true]{background:#e97132;border-color:#e97132;color:#231812;font-weight:500}.yes[aria-pressed=true]{background:#16703c;border-color:#16703c;color:#fff}
+.wait{color:light-dark(#a3450f,#ffb183)!important;font-weight:500}
+#feed{padding-inline:max(16px,calc((100vw - 1240px)/2));padding-bottom:88px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.chips button{border:1px solid var(--line);border-radius:22px;background:none;padding:0 14px}
+.chips [aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#f-size button{border:2px solid transparent;color:#231812;border-radius:8px}#f-size [aria-pressed=true]{border-color:var(--ink);font-weight:700;box-shadow:inset 0 0 0 2px var(--card)}
+#f-size .p80{background:#ffd92e}#f-size .p100{background:#c9a0ea}#f-size .p120{background:#a9cdf2}#f-size .p150{background:#f9b98c}#f-size .p200{background:#e2d5c8}
+.chips select{flex:1 1 140px;max-width:260px}
+#f-note{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;margin:0 0 8px;color:var(--soft)}
+#rows{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:12px;align-items:start}
+#rows article{padding:10px;display:grid;grid-template-columns:60px 1fr auto;gap:8px 12px;align-items:center}
+#rows .pic{width:60px;border-radius:8px;overflow:hidden}#rows .none{font-size:12px;line-height:1.1}
+#rows h3{font-size:19px}#rows p{margin:0;font-size:15px;color:var(--soft)}
+#rows b{border-radius:8px;padding:4px 10px;color:#231812;white-space:nowrap}
+#rows .act{grid-column:1/-1;grid-template-columns:repeat(3,1fr)}#rows .amt{grid-column:1/-1}
 .amt{display:flex;align-items:center;gap:8px;font-size:15px}.amt select{flex:1}
 .msg{padding-block:32px;font-size:18px}
-#toast{position:fixed;inset-inline:16px;bottom:16px;margin:auto;max-width:480px;background:#b3261e;color:#fff;padding:14px 16px;border-radius:8px}
+#toast{z-index:2;align-items:center;justify-content:space-between;gap:12px;display:flex;position:fixed;inset-inline:16px;bottom:16px;margin:auto;max-width:480px;background:#b3261e;color:#fff;padding:14px 16px;border-radius:8px}
+#toast.done{background:var(--ink);color:var(--bg)}#toast button{background:none;border:1px solid;border-radius:8px;padding:0 14px;flex:none}
 #stale{position:sticky;bottom:0;margin:0;padding:12px 16px;background:#ffd92e;color:#231812;font-weight:500}
 button:disabled{opacity:.5;cursor:default}
 [hidden]{display:none!important}
@@ -78,6 +95,7 @@ dialog::backdrop{background:#150d08cc}
  <div id="thaw"></div>
 </header>
 <main class="tools">
+ <div class="seg" id="screen" role="group" aria-label="Screen"><button data-v="cards">Overview</button><button data-v="feeding">Feeding</button></div>
  <div class="seg" id="view" role="group" aria-label="Which snakes"><button data-v="due">Due</button><button data-v="all">All</button><button data-v="off">Off the list</button></div>
  <div class="seg" id="by" role="group" aria-label="Group by"><button data-v="size">By portion</button><button data-v="look">By look</button></div>
  <input id="q" type="search" placeholder="Find a snake" aria-label="Find a snake">
@@ -85,6 +103,13 @@ dialog::backdrop{background:#150d08cc}
  <button class="plain" id="export">Export to Excel</button>
 </main>
 <div id="list"></div>
+<section id="feed" aria-label="Feeding" hidden>
+ <div class="chips" id="f-state" role="group" aria-label="Filter by state"></div>
+ <div class="chips" id="f-size" role="group" aria-label="Filter by rat weight"></div>
+ <div class="chips"><select id="f-every" aria-label="Filter by feeding interval"></select><select id="f-look" aria-label="Filter by look"></select></div>
+ <p id="f-note"><span id="f-count" aria-live="polite"></span><button class="plain" id="f-clear">Clear filters</button></p>
+ <div id="rows"></div>
+</section>
 <p id="stale" hidden>No connection to the feeding log. What you see may be out of date.</p>
 <div id="toast" role="alert" hidden></div>
 <dialog id="dlg" aria-label="Snake details"></dialog>
@@ -116,11 +141,18 @@ function status(s,d){
   const mine=feeds.filter(f=>f.snake===s.id),now=mine.find(f=>f.date===d);
   const past=mine.filter(f=>f.date<d).sort((a,b)=>a.date<b.date?1:-1);
   const fed=past.find(f=>f.result==='fed'),last=past[0];
-  const due=fed?add(fed.date,s.every):null;
-  const refused=last?.result==='refused';
-  return{now,fed,last,due,refused,isDue:!due||due<=d||refused};
+  // A rat given on an earlier day and not closed yet. Once the next feeding is due it no longer counts.
+  const hold=last?.result==='given'&&add(last.date,s.every)>d?last:null;
+  const due=hold?add(hold.date,s.every):fed?add(fed.date,s.every):null;
+  const refused=last?.result==='refused',isDue=!hold&&(!due||due<=d||refused);
+  return{now,hold,fed,last,due,refused,isDue,state:now?now.result:hold?'given':isDue?'due':'later'};
+}
+function givenText(f,d){
+  const g=f.given&&new Date(f.given),at=g&&iso(g)===f.date?' at '+g.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}):'';
+  return `Rat given${f.date===d?'':' on '+show(f.date)}${at}, not eaten yet`;
 }
 function dueText(s,t,d){
+  if(t.state==='given')return givenText(t.now||t.hold,d);
   if(t.refused)return `Refused on ${show(t.last.date)}, offer again`;
   if(!t.due)return 'Due: no feeding on record';
   if(t.due===d)return 'Due on this day';
@@ -136,24 +168,70 @@ function options(s,f){
 }
 const pic=s=>s.photo?`<img src="photos/${esc(s.photo)}" alt="Photo of ${esc(s.name)}" loading="lazy">`:'<span class="none">No photo yet</span>';
 function card(s,d){
-  const t=status(s,d),id=esc(s.id),f=t.now,dis=busy.has(s.id)||dead?' disabled':'';
+  const t=status(s,d),id=esc(s.id),f=t.now||t.hold,dis=busy.has(s.id)||dead?' disabled':'';
   return `<article data-id="${id}"><button class="pic" id="p-${id}" data-act="open" aria-label="Details for ${esc(s.name)}">${pic(s)}<b class="${pcls(s.size)}">${esc(s.size)} g</b></button>
   <div class="in"><h3>${esc(s.name)}</h3>${s.marks?`<p>${esc(s.marks)}</p>`:''}
-  <p class="due">${esc(dueText(s,t,d))}</p><p>${t.fed?`Last fed ${esc(show(t.fed.date))}, ${esc(amount(t.fed))}`:'Last fed: not recorded'}</p>
+  <p class="due${t.state==='given'?' wait':''}">${esc(dueText(s,t,d))}</p><p>${t.fed?`Last fed ${esc(show(t.fed.date))}, ${esc(amount(t.fed))}`:'Last fed: not recorded'}</p>
   <div class="act"><label class="fed"><input type="checkbox" id="f-${id}" data-act="fed"${f?.result==='fed'?' checked':''}${dis}>Fed</label>
-  <button class="ref" id="r-${id}" data-act="refused" aria-pressed="${f?.result==='refused'}"${dis}>Refused</button></div>
-  ${f?.result==='fed'?`<label class="amt">Given <select id="a-${id}" data-act="amt"${dis}>${options(s,f)}</select></label>`:''}</div></article>`;
+  <button class="ref giv" id="g-${id}" data-act="given" aria-pressed="${f?.result==='given'}"${dis}>Rat given</button><button class="ref" id="r-${id}" data-act="refused" aria-pressed="${f?.result==='refused'}"${dis}>Refused</button></div>
+  ${amt(s,f,dis)}</div></article>`;
 }
+const amt=(s,f,dis)=>f&&f.result!=='refused'?`<label class="amt">Portion <select id="a-${esc(s.id)}" data-act="amt"${dis}>${options(s,f)}</select></label>`:'';
+// The feeding screen: one compact row per snake, filtered.
+const STATES=[['round','On this day'],['due','To feed'],['given','Rat given'],['fed','Fed'],['refused','Refused'],['later','Not due'],['all','All']];
+const NOFILTER={state:'round',size:[],every:'',look:''};
+let F={...NOFILTER},lastRows='';
+function row(s,t,d){
+  const id=esc(s.id),f=t.now||t.hold,dis=busy.has(s.id)||dead?' disabled':'';
+  const say=t.state==='fed'?`Fed ${amount(f)}`:t.state==='refused'?'Refused':dueText(s,t,d);
+  const b=(k,c,r,n)=>`<button class="ref ${c}" id="${k}-${id}" data-act="${r}" aria-pressed="${f?.result===r}"${dis}>${n}</button>`;
+  return `<article data-id="${id}"><button class="pic" id="p-${id}" data-act="open" aria-label="Details for ${esc(s.name)}">${pic(s)}</button>
+  <div><h3>${esc(s.name)}</h3><p${t.state==='given'?' class="wait"':''}>${esc(say)}</p></div><b class="${pcls(s.size)}">${esc(s.size)} g</b>
+  <div class="act">${b('g','giv','given','Rat given')}${b('f','yes','fed','Fed')}${b('r','','refused','Refused')}</div>${amt(s,f,dis)}</article>`;
+}
+function fill(el,html){
+  if(el.innerHTML===html||el.kept===html)return;el.kept=html;
+  const had=document.activeElement?.id;el.innerHTML=html;if(had&&document.activeElement?.id!==had)$(had)?.focus({preventScroll:true});
+}
+function renderFeed(on,d){
+  const all=on.map(s=>({s,t:status(s,d)})).filter(({s})=>!q||[s.name,s.alias].join(' ').toLowerCase().includes(q));
+  const pass={state:({t},v=F.state)=>v==='all'||(v==='round'?!!q||t.state!=='later':t.state===v),size:({s})=>!F.size.length||F.size.includes(s.size),
+    every:({s})=>!F.every||s.every===+F.every,look:({s})=>!F.look||(s.look||'none')===F.look};
+  // Each count respects the other filters, so it says what a tap would show.
+  const but=k=>all.filter(x=>Object.keys(pass).every(p=>p===k||pass[p](x)));
+  const byState=but('state'),bySize=but('size');
+  fill($('f-state'),STATES.map(([k,n])=>`<button id="fs-${k}" data-v="${k}" aria-pressed="${F.state===k}">${n} ${byState.filter(x=>pass.state(x,k)).length}</button>`).join(''));
+  fill($('f-size'),SIZES.map(z=>`<button id="fz-${z}" class="${pcls(z)}" data-v="${z}" aria-pressed="${F.size.includes(z)}">${z} g · ${bySize.filter(x=>x.s.size===z).length}</button>`).join(''));
+  const opt=(v,n,cur)=>`<option value="${esc(v)}"${String(cur)===String(v)?' selected':''}>${esc(n)}</option>`;
+  fill($('f-every'),opt('','Any interval',F.every)+[...new Set(on.map(s=>s.every))].sort((a,b)=>a-b).map(n=>opt(n,`Every ${n} days`,F.every)).join(''));
+  fill($('f-look'),opt('','Any look',F.look)+LOOKS.map(([k,n])=>opt(k,n,F.look)).join(''));
+  $('f-every').value=F.every;$('f-look').value=F.look;
+  const l=all.filter(x=>Object.values(pass).every(p=>p(x))).sort((a,b)=>a.s.size-b.s.size||a.s.name.localeCompare(b.s.name));
+  $('f-count').textContent=`${l.length} of ${on.length} snakes shown`;
+  $('f-clear').hidden=!q&&JSON.stringify(F)===JSON.stringify(NOFILTER);
+  const html=l.map(x=>row(x.s,x.t,d)).join('')||'<p class="msg">No snake matches these filters.</p>';
+  if(html===lastRows)return;lastRows=html;
+  const R=$('rows'),neu=document.createElement('template');neu.innerHTML=html;
+  const A=[...R.querySelectorAll('article')],B=[...neu.content.querySelectorAll('article')],had=document.activeElement?.id;
+  if(A.length&&A.map(e=>e.dataset.id).join()===B.map(e=>e.dataset.id).join())A.forEach((e,i)=>{if(e.outerHTML!==B[i].outerHTML)e.replaceWith(B[i])});
+  else R.replaceChildren(neu.content);
+  if(had&&document.activeElement?.id!==had)$(had)?.focus({preventScroll:true});
+}
+const feeding=()=>location.hash==='#feeding';
 function render(){
   $('day').value=day();
+  const fs=feeding();for(const b of $('screen').children)b.setAttribute('aria-pressed',(b.dataset.v==='feeding')===fs);
+  for(const k of['view','by','export','list'])$(k).hidden=fs;$('feed').hidden=!fs;
   for(const k of['view','by'])for(const b of $(k).children)b.setAttribute('aria-pressed',b.dataset.v===ST[k]);
   if(!snakes||!feeds){if(dead){$('sum').textContent=dead}return}
   const d=day(),on=snakes.filter(s=>s.active),due=on.filter(s=>status(s,d).isDue);
-  const did=on.map(s=>status(s,d).now).filter(Boolean),nf=did.filter(f=>f.result==='fed').length,nr=did.length-nf;
+  const tally=k=>on.filter(s=>status(s,d).state===k).length,ng=tally('given'),nf=tally('fed'),nr=tally('refused');
   const left=due.filter(s=>!status(s,d).now);
-  $('sum').textContent=dead||(!snakes.length?'No snakes saved yet.':`${d===today()?'Today':show(d)}: ${left.length} still to feed, ${nf} fed${nr?`, ${nr} refused`:''}`);
+  $('sum').textContent=dead||(!snakes.length?'No snakes saved yet.':`${d===today()?'Today':show(d)}: ${left.length} still to feed${ng?`, ${ng} given but not eaten`:''}, ${nf} fed${nr?`, ${nr} refused`:''}`);
   $('thaw').innerHTML=SIZES.map(z=>[z,left.filter(s=>s.size===z).length]).filter(x=>x[1]).map(([z,n])=>`<span class="${pcls(z)}">${n} × ${z} g</span>`).join('');
-  let set=ST.view==='off'?snakes.filter(s=>!s.active):q?on:ST.view==='due'?due.concat(on.filter(s=>!due.includes(s)&&status(s,d).now)):on;
+  if(fs){if(last){last='';$('list').replaceChildren()}return renderFeed(on,d)}
+  if(lastRows){lastRows='';$('rows').replaceChildren()}
+  let set=ST.view==='off'?snakes.filter(s=>!s.active):q?on:ST.view==='due'?due.concat(on.filter(s=>!due.includes(s)&&status(s,d).state!=='later')):on;
   if(q)set=set.filter(s=>[s.name,s.alias].join(' ').toLowerCase().includes(q));
   set.sort((a,b)=>a.name.localeCompare(b.name));
   const groups=ST.by==='size'||ST.view==='off'?SIZES.map(z=>[pcls(z),z+' g',set.filter(s=>s.size===z)]):LOOKS.map(([k,n])=>['look',n,set.filter(s=>(s.look||'none')===k)]);
@@ -173,27 +251,37 @@ function paint(html){
   }else L.replaceChildren(t.content);
   if(had&&document.activeElement?.id!==had)$(had)?.focus({preventScroll:true});
 }
-function toast(m){$('toast').textContent=m;$('toast').hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>$('toast').hidden=true,7000)}
+function toast(m,undo){
+  const T=$('toast');T.textContent=m;T.className=undo?'done':'';T.hidden=false;
+  if(undo){const b=document.createElement('button');b.textContent='Undo';b.onclick=()=>{T.hidden=true;undo()};T.append(b)}
+  clearTimeout(toast.t);toast.t=setTimeout(()=>$('toast').hidden=true,7000)}
 async function save(id,fn){
   if(!db||busy.has(id))return;busy.add(id);render();
   try{await fn()}catch(e){if(e?.code!=='cancelled')toast(e?.say||'Not saved. Check the connection and try again.')}
   busy.delete(id);last='';render();if(open===id)details();
 }
 const ref=(id,d)=>db.doc(`feedings/${d}_${id}`);
-function log(s,result,grams=s.size,count=1){
-  const d=day(),old=status(s,d).now;
-  if(old&&old.result===result&&old.grams===grams&&old.count===count)return save(s.id,()=>ref(s.id,d).delete());
-  return save(s.id,()=>ref(s.id,d).set({snake:s.id,date:d,result,grams,count,at:new Date().toISOString()}));
+// Closing a rat that was given on an earlier day changes that day's entry. The same result twice removes the entry.
+function log(s,result,grams,count){
+  const t=status(s,day()),old=t.now||t.hold,d=old?.date||day(),r=ref(s.id,d);
+  grams??=old?.grams??s.size;count??=old?.count??1;
+  const same=old&&old.result===result&&old.grams===grams&&old.count===count;
+  return save(s.id,async()=>{
+    await(same?r.delete():r.set({snake:s.id,date:d,result,grams,count,at:new Date().toISOString()}));
+    if(!feeding()&&d===day())return;
+    const back=old&&{snake:s.id,date:d,result:old.result,grams:old.grams,count:old.count,...(old.note?{note:old.note}:{})};
+    toast(`${s.name}: ${same?'entry removed':result==='given'?'rat given':result}${d===day()?'':`, logged on ${show(d)}`}`,()=>save(s.id,()=>back?r.set(back):r.delete()));
+  });
 }
-$('list').addEventListener('click',e=>{
-  const b=e.target.closest('[data-act]');if(!b)return;const s=snakes.find(x=>x.id===b.closest('article').dataset.id);
+for(const box of['list','rows'])$(box).addEventListener('click',e=>{
+  const b=e.target.closest('button[data-act]');if(!b)return;const s=snakes.find(x=>x.id===b.closest('article').dataset.id);
   if(b.dataset.act==='open'){open=s.id;details();$('dlg').showModal()}
-  if(b.dataset.act==='refused')log(s,'refused');
+  else log(s,b.dataset.act);
 });
-$('list').addEventListener('change',e=>{
+for(const box of['list','rows'])$(box).addEventListener('change',e=>{
   const b=e.target,s=snakes.find(x=>x.id===b.closest('article').dataset.id),d=day();
   if(b.dataset.act==='fed'){if(b.checked)log(s,'fed');else save(s.id,()=>ref(s.id,d).delete())}
-  if(b.dataset.act==='amt'){const[g,c]=b.value.split('x').map(Number);log(s,'fed',g,c)}
+  if(b.dataset.act==='amt'){const[g,c]=b.value.split('x').map(Number);const t=status(s,d);log(s,(t.now||t.hold).result,g,c)}
 });
 function details(){
   const s=snakes.find(x=>x.id===open);if(!s)return;
@@ -203,7 +291,7 @@ function details(){
   ${s.weight?`<p>Weight in the spreadsheet: ${esc(s.weight)} g (no date given)</p>`:''}${s.morph?`<p>Morph: ${esc(s.morph)}</p>`:''}${s.note?`<p>${esc(s.note)}</p>`:''}
   <div class="row"><label for="d-size">Usual portion<select id="d-size">${SIZES.map(z=>`<option value="${z}"${z===s.size?' selected':''}>${z} g</option>`).join('')}</select></label>
   <label for="d-every">Feed every<select id="d-every">${[...new Set([7,14,21,30,s.every])].sort((a,b)=>a-b).map(n=>`<option value="${esc(n)}"${n===s.every?' selected':''}>${esc(n)} days</option>`).join('')}</select></label></div>
-  <h3>Feeding history</h3><ul class="log">${h.map(f=>`<li><span>${esc(show(f.date))}: <span class="${f.result==='fed'?'ok':'no'}">${f.result==='fed'?'fed '+esc(amount(f)):'refused'}</span>${f.note?`<br><small>${esc(f.note)}</small>`:''}</span><button data-del="${esc(f.id)}" aria-label="Remove entry of ${esc(show(f.date))}">Remove</button></li>`).join('')||'<li>Nothing recorded yet</li>'}</ul>
+  <h3>Feeding history</h3><ul class="log">${h.map(f=>`<li><span>${esc(show(f.date))}: <span class="${{fed:'ok',given:'wait'}[f.result]||'no'}">${f.result==='fed'?'fed '+esc(amount(f)):f.result==='given'?`rat given, ${esc(amount(f))}, not logged as eaten`:'refused'}</span>${f.note?`<br><small>${esc(f.note)}</small>`:''}</span><button data-del="${esc(f.id)}" aria-label="Remove entry of ${esc(show(f.date))}">Remove</button></li>`).join('')||'<li>Nothing recorded yet</li>'}</ul>
   <div class="row"><button class="plain" id="d-act">${s.active?'Take off the feeding list':'Add to the feeding list'}</button><button class="plain" id="d-close">Close</button></div></div></div>`;
   if(had)$(had)?.focus({preventScroll:true});
 }
@@ -241,6 +329,12 @@ $('t-skip').addEventListener('change',thaw);
 for(const[k,n]of[['t-prev',-1],['t-next',1]])$(k).addEventListener('click',()=>{thawDay=add(thawDay||today(),n);thaw()});
 $('t-dlg').addEventListener('click',e=>{if(e.target===$('t-dlg')||e.target.id==='t-close')$('t-dlg').close()});
 for(const k of['view','by'])$(k).addEventListener('click',e=>{const v=e.target.dataset.v;if(!v)return;ST[k]=v;try{localStorage.snakeView=JSON.stringify(ST)}catch{}render()});
+$('screen').addEventListener('click',e=>{const v=e.target.dataset.v;if(v&&(v==='feeding')!==feeding())location.hash=v==='feeding'?'feeding':''});
+addEventListener('hashchange',()=>{render();scrollTo(0,0)});
+$('f-state').addEventListener('click',e=>{const v=e.target.dataset.v;if(v){F.state=v;render()}});
+$('f-size').addEventListener('click',e=>{const v=+e.target.dataset.v;if(v){F.size=F.size.includes(v)?F.size.filter(z=>z!==v):[...F.size,v];render()}});
+for(const k of['every','look'])$('f-'+k).addEventListener('change',e=>{F[k]=e.target.value;render()});
+$('f-clear').addEventListener('click',()=>{F={...NOFILTER};q='';$('q').value='';render()});
 $('q').addEventListener('input',e=>{q=e.target.value.trim().toLowerCase();render()});
 $('day').addEventListener('change',e=>{picked=e.target.value&&e.target.value!==today()?e.target.value:null;render()});
 let seen=today();setInterval(()=>{if(today()!==seen){seen=today();render()}},30000);
