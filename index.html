@@ -3,9 +3,9 @@
 <title>Snake feeding</title>
 <meta name="description" content="A feeding tracker for a group of ball pythons. Each snake has a large photo card with its portion size, last feeding and next due date; tick a checkbox when it has eaten or mark it as refused. Cards group by portion or by look, with colour bands per portion size. Also: snake feeding log, reptile care checklist, feeding schedule.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#f4f5f7" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#0e0f11" media="(prefers-color-scheme:dark)">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#0f1013" media="(prefers-color-scheme:dark)">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#f4f5f7,#0e0f11);--card:light-dark(#fff,#1a1c1f);--ink:light-dark(#15171a,#f2f3f5);--soft:light-dark(#5f656e,#a0a6af);--line:light-dark(#e1e4e8,#2c2f34);--fill:light-dark(#e9ebee,#26292d);--pill:light-dark(#fff,#4a4e55);--ok:light-dark(#157347,#5fd394);--no:light-dark(#c02f2f,#ff9a94);--wait:light-dark(#9a4a00,#ffb765);--focus:#2f7fd6}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1013);--card:light-dark(#fff,#1a1c20);--btn:light-dark(#ffffffd9,#ffffff1c);--ink:light-dark(#15171a,#f2f3f5);--soft:light-dark(#5f656e,#a0a6af);--line:light-dark(#e1e4e8,#2c2f34);--fill:light-dark(#e9ebee,#26292d);--pill:light-dark(#fff,#4a4e55);--ok:light-dark(#157347,#5fd394);--no:light-dark(#c02f2f,#ff9a94);--wait:light-dark(#8a3b00,#ffc48a);--focus:#2f7fd6}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
@@ -22,12 +22,12 @@ input,select{background:var(--card);border:1px solid var(--line);border-radius:1
 header input{display:block;margin-top:4px;color:var(--ink)}
 #sum{margin:12px 0 0;font-size:17px;color:var(--soft)}
 /* Rat weights keep the hues of the owner's workbook: --t tint, --k text, --d dot */
-.p80{--t:light-dark(#fdf1bd,#3b3109);--k:light-dark(#665000,#f6da68);--d:#f2c200}
-.p100{--t:light-dark(#ede5fd,#30244c);--k:light-dark(#5a36a5,#cfb8fb);--d:#9b6bea}
-.p120{--t:light-dark(#deedfd,#17304b);--k:light-dark(#1c5290,#a3cdfa);--d:#4b9bee}
-.p150{--t:light-dark(#fee6d5,#452811);--k:light-dark(#8c4212,#fabc91);--d:#f08a45}
-.p200{--t:light-dark(#e3e6ea,#33373d);--k:light-dark(#41474f,#d2d7dd);--d:#8d959f}
-#thaw span,.pic b,#rows b,.rats b,#f-size button{background:var(--t);color:var(--k);border-radius:8px;font-weight:600;white-space:nowrap}
+.p80{--b:light-dark(#fff3b8,#332b05);--t:light-dark(#ffe15c,#5c4a00);--k:light-dark(#3a2e00,#ffe98a);--d:#f2c200}
+.p100{--b:light-dark(#ebe1ff,#281e49);--t:light-dark(#cfb6ff,#46347f);--k:light-dark(#2a1259,#e2d4ff);--d:#9b6bea}
+.p120{--b:light-dark(#d8edff,#0f2c47);--t:light-dark(#a5d4ff,#174a78);--k:light-dark(#04294a,#c4e2ff);--d:#4b9bee}
+.p150{--b:light-dark(#ffe3d1,#40200a);--t:light-dark(#ffbd94,#703812);--k:light-dark(#451c00,#ffd6bb);--d:#f08a45}
+.p200{--b:light-dark(#e4e7ec,#25292f);--t:light-dark(#c6ccd5,#434a54);--k:light-dark(#20262e,#e1e5ea);--d:#8d959f}
+#thaw span,.pic b,.rats b,#f-size button{background:var(--t);color:var(--k);border-radius:8px;font-weight:700;white-space:nowrap}
 #thaw{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 #thaw span{padding:5px 11px}
 .tools{display:flex;flex-wrap:wrap;gap:10px 12px;padding-block:16px}
@@ -37,10 +37,10 @@ header input{display:block;margin-top:4px;color:var(--ink)}
 #q{flex:1 1 180px}
 .band{padding-block:14px 0;display:flex;gap:12px;align-items:baseline;justify-content:space-between}
 .band h2{margin:0;font-size:21px;letter-spacing:-.01em;display:flex;align-items:center;gap:10px}
-.band h2::before{content:"";width:12px;height:12px;border-radius:50%;background:var(--d,var(--soft))}
+.band h2{font-weight:800}.band h2::before{content:"";width:12px;height:12px;border-radius:50%;background:var(--d,var(--soft))}
 .band span{color:var(--soft);font-size:15px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:16px;padding-block:12px 24px}
-article{background:var(--card);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 0 0 1px var(--line)}
+article{background:var(--b,var(--card));border-radius:20px;overflow:hidden;display:flex;flex-direction:column}
 .pic{border:0;padding:0;background:var(--fill);display:block;width:100%;aspect-ratio:1;position:relative}
 .pic img{width:100%;height:100%;object-fit:cover;display:block}
 .pic:focus-visible{outline-offset:-4px}
@@ -48,14 +48,14 @@ article{background:var(--card);border-radius:16px;overflow:hidden;display:flex;f
 .none{display:grid;place-items:center;height:100%;color:var(--soft)}
 .in{padding:14px;display:flex;flex-direction:column;gap:8px;flex:1}
 h3{margin:0;font-size:20px;line-height:1.2;letter-spacing:-.01em}
-.in p{margin:0;font-size:15px;color:var(--soft)}
+.in p{margin:0;font-size:15px;color:light-dark(#4c515a,#c3c7ce)}
 .in .due{color:var(--ink);font-weight:500}
 .act{margin-top:auto;display:grid;grid-template-columns:1fr 1fr;gap:8px}.act .fed{grid-column:1/-1}
-.fed{display:flex;align-items:center;gap:10px;background:var(--fill);border-radius:10px;padding:0 12px;min-height:50px;font-weight:600;font-size:17px;cursor:pointer}
+.fed{display:flex;align-items:center;gap:10px;background:var(--btn);border-radius:12px;padding:0 12px;min-height:50px;font-weight:600;font-size:17px;cursor:pointer}
 .fed input{width:24px;height:24px;min-height:0;margin:0;accent-color:#157347}
 .fed:has(:checked){background:#157347;color:#fff}
 .fed:has(:focus-visible){outline:3px solid var(--focus);outline-offset:2px}
-.ref{background:var(--fill);border:0;border-radius:10px;padding:0 12px;font-weight:500}
+.ref{background:var(--btn);border:0;border-radius:12px;padding:0 12px;font-weight:500}
 .ref[aria-pressed=true]{background:#c02f2f;color:#fff}
 .giv[aria-pressed=true]{background:#ffb14e;color:#2b1700}.yes[aria-pressed=true]{background:#157347;color:#fff}
 .wait{color:var(--wait)!important;font-weight:500}
@@ -63,16 +63,34 @@ h3{margin:0;font-size:20px;line-height:1.2;letter-spacing:-.01em}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
 .chips button{border:0;border-radius:22px;background:var(--fill);padding:0 14px;font-weight:500}
 .chips [aria-pressed=true]{background:var(--ink);color:var(--bg)}
-#f-size button{border-radius:10px}#f-size [aria-pressed=true]{background:var(--k);color:var(--card)}
+#f-size button{border-radius:10px}#f-size [aria-pressed=true]{background:var(--k);color:var(--b)}
 .chips select{flex:1 1 140px;max-width:260px}
 #f-note{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;margin:0 0 8px;color:var(--soft);font-size:15px}
-#rows{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:12px;align-items:start}
-#rows article{padding:12px;display:grid;grid-template-columns:56px 1fr auto;gap:10px 12px;align-items:center}
-#rows .pic{width:56px;border-radius:12px;overflow:hidden}#rows .none{font-size:12px;line-height:1.1}
-#rows h3{font-size:18px}#rows p{margin:0;font-size:15px;color:var(--soft)}
-#rows b{padding:3px 9px;font-size:15px}
-#rows .act{grid-column:1/-1;grid-template-columns:repeat(3,1fr)}#rows .amt{grid-column:1/-1}
-.amt{display:flex;align-items:center;gap:10px;font-size:15px;color:var(--soft)}.amt select{flex:1;color:var(--ink)}
+/* Feeding screen: one coloured block per rat weight, one line per snake */
+#rows{display:grid;gap:12px}
+.blk{background:var(--b);border-radius:18px;padding:4px 6px 6px}
+.blk h2{margin:0;padding:8px 8px 6px;display:flex;justify-content:space-between;align-items:baseline;font-size:19px;font-weight:800;letter-spacing:-.01em;color:var(--k)}.blk h2 span{font-size:14px;font-weight:500;letter-spacing:0}
+.blk>div{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,350px),1fr));gap:0 20px}
+.blk article{background:none;border-radius:0;display:grid;grid-template-columns:1fr auto;gap:6px;align-items:center;padding:5px 2px;overflow:visible;border-top:1px solid light-dark(#00000014,#ffffff17)}
+.who{display:grid;grid-template-columns:44px 1fr;gap:1px 10px;align-items:center;text-align:left;background:none;border:0;padding:2px 0 2px 4px;border-radius:12px}
+.who .ph{grid-row:1/3;width:44px;height:44px;border-radius:12px;overflow:hidden;background:var(--btn)}.who img{width:100%;height:100%;object-fit:cover;display:block}
+.who .none{font-size:18px;font-weight:700;color:var(--k)}
+.who strong{align-self:end;font-size:17px;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.who .st{align-self:start;font-size:13px;line-height:1.25;color:light-dark(#4c515a,#c3c7ce)}
+.blk .act{margin:0;grid-template-columns:repeat(3,50px);gap:4px}
+.blk .ref{padding:4px 0 3px;min-height:46px;display:grid;justify-items:center;align-content:center;gap:1px;font-size:11px;line-height:1.2;font-weight:600}
+.blk svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:700px){
+.top{flex-wrap:nowrap;align-items:center}h1{white-space:nowrap;font-size:26px}.top label{font-size:0;flex:none}header input{font-size:15px;margin:0;width:146px}
+header{padding-block:16px 0}#sum{margin-top:6px;font-size:15px}#thaw{margin-top:10px}
+#f-state,#f-size,#thaw{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-16px;padding-inline:16px}
+.chips button,#thaw span{flex:none;white-space:nowrap}#thaw span{padding:3px 10px;font-size:15px}
+.tools{gap:8px;padding-block:12px}#screen{flex:1 1 100%}#screen button{flex:1}
+#view,#by{flex:1 1 auto}#view button,#by button{flex:1 1 auto;padding:0 8px;font-size:14px;white-space:nowrap}
+#q{flex:1 1 90px;padding:0 10px}.tools .plain{font-size:14px;padding:0 10px}
+.chips{gap:6px;margin-bottom:8px}.chips button{font-size:15px;padding:0 12px}
+#f-note{min-height:36px;margin:0 0 4px;font-size:14px}#f-clear{min-height:36px}
+#rows{margin-inline:-8px}}
+.amt{display:flex;align-items:center;gap:10px;font-size:15px}.amt select{flex:1;background:var(--btn);border:0}
 .msg{padding-block:32px;font-size:17px;color:var(--soft)}
 #toast{z-index:2;align-items:center;justify-content:space-between;gap:12px;display:flex;position:fixed;inset-inline:16px;bottom:16px;margin:auto;max-width:480px;background:#c02f2f;color:#fff;padding:12px 16px;border-radius:14px;box-shadow:0 8px 28px #0000003d}
 #toast.done{background:var(--ink);color:var(--bg)}#toast button{background:none;border:0;font-weight:700;padding:0 8px;flex:none}
@@ -88,7 +106,7 @@ dialog::backdrop{background:#0009}
 .info h3{font-size:18px}
 .log{list-style:none;margin:0;padding:0}.log li{display:flex;justify-content:space-between;align-items:center;gap:8px;border-top:1px solid var(--line);padding:6px 0}
 .log button,.plain{background:var(--fill);border:0;border-radius:10px;padding:0 14px;font-weight:500}
-.log .no{color:var(--no)}.log .ok{color:var(--ok)}
+.log button{flex:none}.log .no{color:var(--no)}.log .ok{color:var(--ok)}
 .step{display:flex;gap:8px;align-items:end}.step label{flex:1}.step input{width:100%}.step button{width:44px;padding:0;font-size:20px}
 .info .tick{display:flex;align-items:center;gap:10px;min-height:44px}.tick input{width:22px;height:22px;min-height:0;margin:0;flex:none;accent-color:#157347}
 #t-sum{font-size:19px;font-weight:500}
@@ -105,7 +123,7 @@ dialog::backdrop{background:#0009}
  <div class="seg" id="screen" role="group" aria-label="Screen"><button data-v="cards">Overview</button><button data-v="feeding">Feeding</button></div>
  <div class="seg" id="view" role="group" aria-label="Which snakes"><button data-v="due">Due</button><button data-v="all">All</button><button data-v="off">Off the list</button></div>
  <div class="seg" id="by" role="group" aria-label="Group by"><button data-v="size">By portion</button><button data-v="look">By look</button></div>
- <input id="q" type="search" placeholder="Find a snake" aria-label="Find a snake">
+ <input id="q" type="search" placeholder="Find…" aria-label="Find a snake">
  <button class="plain" id="thaw-open">Rats to thaw</button>
  <button class="plain" id="export">Export to Excel</button>
 </main>
@@ -154,9 +172,9 @@ function status(s,d){
   const refused=last?.result==='refused',isDue=!hold&&(!due||due<=d||refused);
   return{now,hold,fed,last,due,refused,isDue,state:now?now.result:hold?'given':isDue?'due':'later'};
 }
+const givenAt=f=>{const g=f.given&&new Date(f.given);return g&&iso(g)===f.date?g.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}):''};
 function givenText(f,d){
-  const g=f.given&&new Date(f.given),at=g&&iso(g)===f.date?' at '+g.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}):'';
-  return `Rat given${f.date===d?'':' on '+show(f.date)}${at}, not eaten yet`;
+  const at=givenAt(f);return `Rat given${f.date===d?'':' on '+show(f.date)}${at&&' at '+at}, not eaten yet`;
 }
 function dueText(s,t,d){
   if(t.state==='given')return givenText(t.now||t.hold,d);
@@ -176,7 +194,7 @@ function options(s,f){
 const pic=s=>s.photo?`<img src="photos/${esc(s.photo)}" alt="Photo of ${esc(s.name)}" loading="lazy">`:'<span class="none">No photo yet</span>';
 function card(s,d){
   const t=status(s,d),id=esc(s.id),f=t.now||t.hold,dis=busy.has(s.id)||dead?' disabled':'';
-  return `<article data-id="${id}"><button class="pic" id="p-${id}" data-act="open" aria-label="Details for ${esc(s.name)}">${pic(s)}<b class="${pcls(s.size)}">${esc(s.size)} g</b></button>
+  return `<article data-id="${id}" class="${pcls(s.size)}"><button class="pic" id="p-${id}" data-act="open" aria-label="Details for ${esc(s.name)}">${pic(s)}<b class="${pcls(s.size)}">${esc(s.size)} g</b></button>
   <div class="in"><h3>${esc(s.name)}</h3>${s.marks?`<p>${esc(s.marks)}</p>`:''}
   <p class="due${t.state==='given'?' wait':''}">${esc(dueText(s,t,d))}</p><p>${t.fed?`Last fed ${esc(show(t.fed.date))}, ${esc(amount(t.fed))}`:'Last fed: not recorded'}</p>
   <div class="act"><label class="fed"><input type="checkbox" id="f-${id}" data-act="fed"${f?.result==='fed'?' checked':''}${dis}>Fed</label>
@@ -188,13 +206,19 @@ const amt=(s,f,dis)=>f&&f.result!=='refused'?`<label class="amt">Portion <select
 const STATES=[['round','On this day'],['due','To feed'],['given','Rat given'],['fed','Fed'],['refused','Refused'],['later','Not due'],['all','All']];
 const NOFILTER={state:'round',size:[],every:'',look:''};
 let F={...NOFILTER},lastRows='';
+const SVG=p=>`<svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
+const ACTS=[['g','giv','given','Given',SVG('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>')],['f','yes','fed','Fed',SVG('<path d="M4 13l5 5L20 6"/>')],['r','','refused','Refused',SVG('<path d="M6 6l12 12M18 6L6 18"/>')]];
+function rowText(s,t,d){
+  const f=t.now||t.hold,odd=f&&(f.grams!==s.size||f.count>1)?', '+amount(f):'';
+  if(t.state==='fed')return 'Fed '+amount(f);
+  if(t.state==='refused')return 'Refused';
+  if(t.state==='given')return `Given ${[f.date===d?'':show(f.date),givenAt(f)].filter(Boolean).join(', ')||'today'}${odd}`;
+  return t.refused?`Refused ${show(t.last.date)}`:t.due?dueText(s,t,d):'No feeding on record';
+}
 function row(s,t,d){
   const id=esc(s.id),f=t.now||t.hold,dis=busy.has(s.id)||dead?' disabled':'';
-  const say=t.state==='fed'?`Fed ${amount(f)}`:t.state==='refused'?'Refused':dueText(s,t,d);
-  const b=(k,c,r,n)=>`<button class="ref ${c}" id="${k}-${id}" data-act="${r}" aria-pressed="${f?.result===r}"${dis}>${n}</button>`;
-  return `<article data-id="${id}"><button class="pic" id="p-${id}" data-act="open" aria-label="Details for ${esc(s.name)}">${pic(s)}</button>
-  <div><h3>${esc(s.name)}</h3><p${t.state==='given'?' class="wait"':''}>${esc(say)}</p></div><b class="${pcls(s.size)}">${esc(s.size)} g</b>
-  <div class="act">${b('g','giv','given','Rat given')}${b('f','yes','fed','Fed')}${b('r','','refused','Refused')}</div>${amt(s,f,dis)}</article>`;
+  return `<article data-id="${id}" data-size="${esc(s.size)}"><button class="who" id="p-${id}" data-act="open"><span class="ph">${s.photo?`<img src="photos/${esc(s.photo)}" alt="" loading="lazy">`:`<span class="none">${esc(s.name[0])}</span>`}</span><strong>${esc(s.name)}</strong><span class="st${t.state==='given'?' wait':''}">${esc(rowText(s,t,d))}</span></button>
+  <div class="act">${ACTS.map(([k,c,r,n,i])=>`<button class="ref ${c}" id="${k}-${id}" data-act="${r}" aria-pressed="${f?.result===r}"${dis}>${i}${n}</button>`).join('')}</div></article>`;
 }
 function fill(el,html){
   if(el.innerHTML===html||el.kept===html)return;el.kept=html;
@@ -216,11 +240,12 @@ function renderFeed(on,d){
   const l=all.filter(x=>Object.values(pass).every(p=>p(x))).sort((a,b)=>a.s.size-b.s.size||a.s.name.localeCompare(b.s.name));
   $('f-count').textContent=`${l.length} of ${on.length} snakes shown`;
   $('f-clear').hidden=!q&&JSON.stringify(F)===JSON.stringify(NOFILTER);
-  const html=l.map(x=>row(x.s,x.t,d)).join('')||'<p class="msg">No snake matches these filters.</p>';
+  const html=[...new Set(l.map(x=>x.s.size))].map(z=>{const g=l.filter(x=>x.s.size===z);
+    return `<section class="blk ${pcls(z)}"><h2>${esc(z)} g<span>${g.length} ${g.length===1?'snake':'snakes'}</span></h2><div>${g.map(x=>row(x.s,x.t,d)).join('')}</div></section>`}).join('')||'<p class="msg">No snake matches these filters.</p>';
   if(html===lastRows)return;lastRows=html;
   const R=$('rows'),neu=document.createElement('template');neu.innerHTML=html;
-  const A=[...R.querySelectorAll('article')],B=[...neu.content.querySelectorAll('article')],had=document.activeElement?.id;
-  if(A.length&&A.map(e=>e.dataset.id).join()===B.map(e=>e.dataset.id).join())A.forEach((e,i)=>{if(e.outerHTML!==B[i].outerHTML)e.replaceWith(B[i])});
+  const A=[...R.querySelectorAll('article')],B=[...neu.content.querySelectorAll('article')],had=document.activeElement?.id,key=l=>l.map(e=>e.dataset.id+e.dataset.size).join();
+  if(A.length&&key(A)===key(B))A.forEach((e,i)=>{if(e.outerHTML!==B[i].outerHTML)e.replaceWith(B[i])});
   else R.replaceChildren(neu.content);
   if(had&&document.activeElement?.id!==had)$(had)?.focus({preventScroll:true});
 }
@@ -292,17 +317,20 @@ for(const box of['list','rows'])$(box).addEventListener('change',e=>{
 });
 function details(){
   const s=snakes.find(x=>x.id===open);if(!s)return;
-  const h=feeds.filter(f=>f.snake===s.id).sort((a,b)=>a.date<b.date?1:-1),had=document.activeElement?.id;
+  const h=feeds.filter(f=>f.snake===s.id).sort((a,b)=>a.date<b.date?1:-1),had=document.activeElement?.id,now=status(s,day()),f=now.now||now.hold;
   $('dlg').innerHTML=`<div class="dlg">${s.photo?`<img src="photos/${esc(s.photo)}" alt="Photo of ${esc(s.name)}">`:''}<div class="info">
   <h2>${esc(s.name)}</h2>${s.alias?`<p>Also written ${esc(s.alias)}</p>`:''}${s.marks?`<p>${esc(s.marks)}</p>`:''}
   ${s.weight?`<p>Weight in the spreadsheet: ${esc(s.weight)} g (no date given)</p>`:''}${s.morph?`<p>Morph: ${esc(s.morph)}</p>`:''}${s.note?`<p>${esc(s.note)}</p>`:''}
+  ${f&&f.result!=='refused'?`<label for="d-amt">Portion ${f.result} on ${esc(show(f.date))}<select id="d-amt">${options(s,f)}</select></label>`:''}
   <div class="row"><label for="d-size">Usual portion<select id="d-size">${SIZES.map(z=>`<option value="${z}"${z===s.size?' selected':''}>${z} g</option>`).join('')}</select></label>
   <label for="d-every">Feed every<select id="d-every">${[...new Set([7,14,21,30,s.every])].sort((a,b)=>a-b).map(n=>`<option value="${esc(n)}"${n===s.every?' selected':''}>${esc(n)} days</option>`).join('')}</select></label></div>
   <h3>Feeding history</h3><ul class="log">${h.map(f=>`<li><span>${esc(show(f.date))}: <span class="${{fed:'ok',given:'wait'}[f.result]||'no'}">${f.result==='fed'?'fed '+esc(amount(f)):f.result==='given'?`rat given, ${esc(amount(f))}, not logged as eaten`:'refused'}</span>${f.note?`<br><small>${esc(f.note)}</small>`:''}</span><button data-del="${esc(f.id)}" aria-label="Remove entry of ${esc(show(f.date))}">Remove</button></li>`).join('')||'<li>Nothing recorded yet</li>'}</ul>
   <div class="row"><button class="plain" id="d-act">${s.active?'Take off the feeding list':'Add to the feeding list'}</button><button class="plain" id="d-close">Close</button></div></div></div>`;
   if(had)$(had)?.focus({preventScroll:true});
 }
-$('dlg').addEventListener('change',e=>{const id=open,k={'d-size':'size','d-every':'every'}[e.target.id],v=+e.target.value;if(k)save(id,()=>db.doc('snakes/'+id).update({[k]:v}))});
+$('dlg').addEventListener('change',e=>{const id=open;
+  if(e.target.id==='d-amt'){const s=snakes.find(x=>x.id===id),t=status(s,day()),[g,c]=e.target.value.split('x').map(Number);return log(s,(t.now||t.hold).result,g,c)}
+  const k={'d-size':'size','d-every':'every'}[e.target.id],v=+e.target.value;if(k)save(id,()=>db.doc('snakes/'+id).update({[k]:v}))});
 $('dlg').addEventListener('click',e=>{
   if(e.target===$('dlg')||e.target.id==='d-close')return $('dlg').close();
   const id=open;
